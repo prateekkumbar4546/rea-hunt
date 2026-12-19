@@ -6,9 +6,9 @@
 
 <!-- Paste the counts you actually ran. Do not claim validation you did not run. -->
 
-- [ ] `./test.sh` — vulnlab accepted=12 rejected=0, cleanapp 0/0
+- [ ] `./test.sh`, vulnlab accepted=12 rejected=0, cleanapp 0/0
       (or the new expected counts, explained below)
-- [ ] `./test.sh --native` — native vuln 9/0, native clean 0/0
+- [ ] `./test.sh --native`, native vuln 9/0, native clean 0/0
       (required for native-stage changes; otherwise note "not run")
 
 Count changes and why:

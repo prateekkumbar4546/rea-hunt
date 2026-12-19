@@ -10,7 +10,7 @@
 # Usage:
 #   ./test.sh            JS/Electron stage only (needs: npm install)
 #   ./test.sh --native   JS stage + native stage (needs Ghidra 12.1.4 and
-#                        JDK 21 — set GHIDRA_INSTALL_DIR / JAVA_HOME — and
+#                        JDK 21: set GHIDRA_INSTALL_DIR / JAVA_HOME: and
 #                        the native labs built; see README "Native stage".
 #                        Compiled binaries are not committed)
 set -euo pipefail

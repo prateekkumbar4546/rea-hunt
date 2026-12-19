@@ -1,8 +1,8 @@
-# rea-hunt — evidence-gated vulnerability hunting for JS/Electron and native binaries
+# rea-hunt: evidence-gated vulnerability hunting for JS/Electron and native binaries
 
 Most scanners give you a list of maybes. rea-hunt gives you findings you can
 audit: **no finding is reported unless it cites the exact evidence behind
-it** — a node in [REA](https://github.com/morluto/rea)'s semantic graph
+it**, a node in [REA](https://github.com/morluto/rea)'s semantic graph
 (file + source range, re-read and verified against the target source) for
 JavaScript/Electron targets, or a decompiled line that literally occurs in
 the saved [Ghidra](https://ghidra-sre.org/) output for native binaries.
@@ -12,7 +12,7 @@ separately. A clean zero is a valid result, not a failure.
 Everything runs locally. Analyzed files are hashed, never uploaded. The
 pipeline produces evidence logs for human review and makes no submissions.
 
-> **Scope:** defensive / research use on **lawful, in-scope targets only** —
+> **Scope:** defensive / research use on **lawful, in-scope targets only**,
 > systems you own or have explicit permission to test.
 
 ## Quickstart (30 seconds)
@@ -52,7 +52,7 @@ without citable evidence), `manifest.json` (tool versions, target file
 hashes, counts), and the raw analysis output (`rea-evidence.json`, or
 `native-decompile.txt` for the native stage).
 
-An excerpt of the demo `report.md` — note every finding carries its
+An excerpt of the demo `report.md`, note every finding carries its
 location, REA node, evidence id, and the verified source excerpt:
 
 ```markdown
@@ -68,7 +68,7 @@ eval() invoked on data that may be attacker-controlled; arbitrary JS execution.
 
 Expected demo result: **12 accepted / 0 rejected** on `targets/vulnlab`
 (R1×1, R2×1, R3×1, R4×2, R5×1, R6×2, R7×1, R8×1, R9×1, R10×1) and
-**0 / 0** on `targets/cleanapp`. If your numbers differ, that is a bug —
+**0 / 0** on `targets/cleanapp`. If your numbers differ, that is a bug,
 please file it with your OS / Python / Node / REA versions.
 
 ## Analyzing your own target
@@ -83,7 +83,7 @@ python3 hunt.py --target path/to/your-app --label my-app
 
 The allowed-root check is a safety boundary: the pipeline refuses targets
 outside those roots so it is never pointed at arbitrary system paths by
-accident. It is not a substitute for authorization — only analyze code you
+accident. It is not a substitute for authorization, only analyze code you
 own or have explicit permission to test.
 
 ## Features
@@ -94,15 +94,15 @@ own or have explicit permission to test.
   is accepted only if every cited decompiled line literally occurs in the
   saved decompile output. Everything else lands in `rejected.jsonl` with a
   reason.
-- **15 rules, two stages.** R1–R10 cover JS/Electron sinks (eval, command
+- **15 rules, two stages.** R1-R10 cover JS/Electron sinks (eval, command
   injection, hardcoded secrets, weak crypto, SQL injection, path
   traversal, dynamic function construction, prototype pollution, SSRF,
-  insecure Electron `webPreferences`); R11–R15 cover native memory-safety
+  insecure Electron `webPreferences`); R11-R15 cover native memory-safety
   and credential-compare sinks over Ghidra decompiled C. Full catalogue:
   [docs/RULES.md](docs/RULES.md).
 - **Planted labs as tests.** `targets/vulnlab` (12 planted JS issues),
   `targets/cleanapp` (clean control, must stay 0/0), and native
-  equivalents. `./test.sh` asserts the exact accepted/rejected counts —
+  equivalents. `./test.sh` asserts the exact accepted/rejected counts,
   there is no separate unit-test suite; the labs are the tests.
 - **Provenance by default.** Every run records tool versions, SHA-256 of
   every target file, the REA evidence id, and the rules that ran.
@@ -117,7 +117,7 @@ exfiltration, or memory corruption if attacker-controlled data reaches it
 buffers, …). `medium` = a real weakness that usually needs another
 condition to exploit, or whose impact is bounded (weak hash/ECB, path
 traversal sinks, non-constant-time credential compare). Severity describes
-the sink, not proven exploitability — rea-hunt does not do taint tracking
+the sink, not proven exploitability, rea-hunt does not do taint tracking
 (see Limitations), so a human still decides whether untrusted data can
 actually reach the sink.
 
@@ -143,29 +143,29 @@ constructs (`strncpy` with bound, `snprintf`, `fgets`, `sizeof`-bound
 
 ## How it works
 
-1. **Intake** — validate the target is inside an allowed root; hash every
+1. **Intake**: validate the target is inside an allowed root; hash every
    file.
-2. **Analyze** — JS stage runs REA `analyze-javascript-application` and
+2. **Analyze**: JS stage runs REA `analyze-javascript-application` and
    saves the Evidence JSON (semantic graph: functions, call-sites,
    expressions, bindings, literals, child-process nodes, data-flow
    relations). Native stage runs Ghidra headless import + auto-analysis;
    `scripts/ghidra/DecompileTargetAll.java` decompiles every defined
    function and dumps the `.rodata` string table.
-3. **Detect** — rules R1–R15 scan the graph/source (JS) or decompiled C +
+3. **Detect**: rules R1-R15 scan the graph/source (JS) or decompiled C +
    string table (native). See [docs/RULES.md](docs/RULES.md) for what each
    rule matches, what evidence it must cite, and its known blind spots.
-4. **Log** — accepted findings, rejected candidates, manifest, and report
+4. **Log**: accepted findings, rejected candidates, manifest, and report
    under `runs/<label>-<timestamp>/`.
 
 ## Layout
 
-- `hunt.py` — JS/Electron pipeline (intake → analyze → detect → log)
-- `hunt_native.py` — native pipeline (Ghidra decompile → R11–R15)
-- `scripts/ghidra/` — Ghidra headless decompile scripts
-- `targets/` — planted vulnerable labs + clean controls (authored for
+- `hunt.py`, JS/Electron pipeline (intake → analyze → detect → log)
+- `hunt_native.py`, native pipeline (Ghidra decompile → R11-R15)
+- `scripts/ghidra/`, Ghidra headless decompile scripts
+- `targets/`, planted vulnerable labs + clean controls (authored for
   validation; owned, lawful targets)
-- `docs/RULES.md` — rule catalogue R1–R15
-- `test.sh` — lab validation (`./test.sh`, `./test.sh --native`)
+- `docs/RULES.md`, rule catalogue R1-R15
+- `test.sh`, lab validation (`./test.sh`, `./test.sh --native`)
 
 ## Limitations (honest list)
 
@@ -179,7 +179,7 @@ constructs (`strncpy` with bound, `snprintf`, `fgets`, `sizeof`-bound
 - **R10 counts per line.** Three insecure `webPreferences` flags on one
   line produce one finding; on separate lines, up to three.
 - **R14 flags clamped lengths.** `memcpy(dst, src, min(len, sizeof dst))`
-  is safe in reality but not statically verifiable by the rule — it flags
+  is safe in reality but not statically verifiable by the rule, it flags
   for human review.
 - **Native rules see decompiler output, not source.** Inlined functions,
   optimized-away calls, and stripped/renamed symbols (R15 needs an

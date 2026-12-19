@@ -8,7 +8,7 @@ assignees: []
 
 ## What happened
 <!-- Include the run label and the accepted/rejected counts.
-     Do NOT include real targets, findings, or credentials —
+     Do NOT include real targets, findings, or credentials,
      reproduce on the planted labs under targets/ if you can. -->
 
 ## Expected

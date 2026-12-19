@@ -245,7 +245,7 @@ def r_weakcrypto(target, lines_by_file, by_id, by_line, relations, evidence):
     return out
 
 @rule("R5", "high", "SQL injection (string-built query)",
-      "SQL text concatenated with '+' — injectable if any part is user-controlled.")
+      "SQL text concatenated with '+', injectable if any part is user-controlled.")
 def r_sqli(target, lines_by_file, by_id, by_line, relations, evidence):
     out = []
     rx = re.compile(r"""(?i)(["'])(?:(?!\1).)*\b(select|insert|update|delete)\b(?:(?!\1).)*\1\s*\+|\+\s*(["'])(?:(?!\3).)*\b(select|insert|update|delete)\b""")
@@ -365,7 +365,7 @@ def r_protopollution(target, lines_by_file, by_id, by_line, relations, evidence)
     return out
 
 @rule("R9", "high", "Server-side request forgery (SSRF)",
-      "Outbound HTTP/fetch call whose URL argument is not a string literal — "
+      "Outbound HTTP/fetch call whose URL argument is not a string literal, "
       "attacker-influenced URLs can reach internal services.")
 def r_ssrf(target, lines_by_file, by_id, by_line, relations, evidence):
     out = []
@@ -400,7 +400,7 @@ def r_ssrf(target, lines_by_file, by_id, by_line, relations, evidence):
 
 @rule("R10", "high", "Electron insecure webPreferences",
       "nodeIntegration:true / contextIsolation:false / sandbox:false lets "
-      "renderer code reach Node — classic Electron RCE primitive.")
+      "renderer code reach Node, classic Electron RCE primitive.")
 def r_electron_prefs(target, lines_by_file, by_id, by_line, relations, evidence):
     out = []
     rx = re.compile(r"""\bnodeIntegration\s*:\s*true\b|\bcontextIsolation\s*:\s*false\b|\bsandbox\s*:\s*false\b""")
@@ -552,7 +552,7 @@ def main():
             f.write(json.dumps(x) + "\n")
 
     with open(os.path.join(run_dir, "report.md"), "w") as f:
-        f.write(f"# rea-hunt report — {args.label}\n\n")
+        f.write(f"# rea-hunt report, {args.label}\n\n")
         f.write(f"Run: {run_id} UTC · REA {manifest_doc['rea']['version']} · "
                 f"evidence {evidence_id[:16] if evidence_id else 'n/a'}…\n\n")
         f.write(f"Target files hashed: {len(manifest)} · "
@@ -576,7 +576,7 @@ def main():
                             f"({x.get('kind')}: {x.get('label')})\n")
                 f.write(f"- Source excerpt: `{a.get('source_excerpt')}`\n\n")
         else:
-            f.write("## Accepted findings\n\nNone. Clean zero — no rule produced "
+            f.write("## Accepted findings\n\nNone. Clean zero, no rule produced "
                     "an evidence-cited finding.\n\n")
         if rejected:
             f.write("## Rejected candidates (no citable evidence)\n\n")

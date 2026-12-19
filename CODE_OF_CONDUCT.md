@@ -32,7 +32,7 @@ Examples of unacceptable behavior:
 - Publishing others' private information, such as a physical or email
   address, without their explicit permission
 - Posting real targets, real findings, credentials, or live bug-bounty
-  data — this is a defensive tool for lawful, in-scope targets only
+  data, this is a defensive tool for lawful, in-scope targets only
 - Other conduct which could reasonably be considered inappropriate in a
   professional setting
 
@@ -59,13 +59,13 @@ issue format allows.
 
 Maintainers will follow these guidelines in determining consequences:
 
-1. **Correction** — a private or public note explaining the violation and
+1. **Correction**: a private or public note explaining the violation and
    why the behavior was inappropriate.
-2. **Warning** — a warning with consequences for continued behavior,
+2. **Warning**: a warning with consequences for continued behavior,
    including limits on interaction for a specified period.
-3. **Temporary ban** — a temporary ban from any interaction or public
+3. **Temporary ban**: a temporary ban from any interaction or public
    communication with the community.
-4. **Permanent ban** — a permanent ban for repeated violations, harassment,
+4. **Permanent ban**: a permanent ban for repeated violations, harassment,
    or aggression toward classes of individuals.
 
 ## Attribution

@@ -1,10 +1,10 @@
 #!/usr/bin/env python3
 """
-hunt_native.py — native-binary detection stage for rea-hunt.
+hunt_native.py, native-binary detection stage for rea-hunt.
 
 1. Intake: the target binary must live under this repo, ~/workspace, or a
    REA_HUNT_ALLOWED_ROOT root (lawful, owned targets only). Record
-   sha256 — nothing leaves this machine.
+   sha256, nothing leaves this machine.
 2. Analyze: Ghidra headless import + auto-analysis, then
    DecompileTargetAll.java decompiles every defined function and dumps the
    .rodata string table. Raw output saved to native-decompile.txt.
@@ -350,7 +350,7 @@ def main():
         json.dump(manifest, f, indent=1)
 
     with open(os.path.join(run_dir, "report.md"), "w") as f:
-        f.write("# native hunt — %s\n\n" % args.label)
+        f.write("# native hunt, %s\n\n" % args.label)
         f.write("target `%s` (sha256 `%s…`)\n\n"
                 % (manifest["target"], bin_hash[:16]))
         f.write("Ghidra %s · %d functions decompiled · rules %s\n\n"
@@ -358,7 +358,7 @@ def main():
                    ", ".join(manifest["rules_run"])))
         f.write("## Accepted findings (%d)\n\n" % len(accepted))
         if not accepted:
-            f.write("None. Clean zero — no rule produced citable evidence.\n")
+            f.write("None. Clean zero, no rule produced citable evidence.\n")
         for a in accepted:
             f.write("### [%s] %s (%s)\n\n" % (a["rule"], a["title"], a["severity"]))
             f.write("- function `%s` @ %s\n" % (a["func"], a["addr"]))

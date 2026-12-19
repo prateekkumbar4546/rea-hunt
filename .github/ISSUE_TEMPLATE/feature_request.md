@@ -10,7 +10,7 @@ assignees: []
 
 <!-- What can't you do today, or what does the pipeline miss?
      For a new rule: name the sink pattern and why it matters.
-     Do NOT include real targets, findings, or credentials —
+     Do NOT include real targets, findings, or credentials,
      use a synthetic example or the planted labs under targets/. -->
 
 ## Proposed change

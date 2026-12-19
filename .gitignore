@@ -1,0 +1,11 @@
+node_modules/
+runs/
+__pycache__/
+*.pyc
+.venv/
+.env
+*.log
+.DS_Store
+# Compiled planted-lab binaries: publish the .c sources + build instructions instead
+targets/native-lab/vuln
+targets/native-clean/clean

@@ -1,0 +1,22 @@
+{
+  "name": "rea-hunt",
+  "version": "1.0.0",
+  "description": "Evidence-gated vulnerability hunting with REA + Ghidra \u2014 JS/Electron rules R1-R10 and native rules R11-R15. No finding without cited evidence.",
+  "scripts": {
+    "test": "./test.sh"
+  },
+  "keywords": [
+    "security",
+    "reverse-engineering",
+    "ghidra",
+    "rea",
+    "vulnerability-detection",
+    "python",
+    "bug-bounty"
+  ],
+  "author": "Prateek Kumar Kumbar",
+  "license": "MIT",
+  "dependencies": {
+    "rea-agents": "^6.7.0"
+  }
+}

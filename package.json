@@ -14,7 +14,6 @@
     "python",
     "bug-bounty"
   ],
-  "author": "Prateek Kumar Kumbar",
   "license": "MIT",
   "dependencies": {
     "rea-agents": "^6.7.0"

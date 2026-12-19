@@ -165,7 +165,8 @@ address, and the cited lines. Safe variants (`strncpy`, `strncat`,
 
 ### R13 — Unbounded `scanf`-family read · high
 
-- **Detects:** `scanf` / `__isoc99_scanf` / `fscanf` / `sscanf` whose
+- **Detects:** `scanf` / `fscanf` / `sscanf` (including glibc's
+  `__isoc99_*` / `__isoc23_*` redirected symbols) whose
   format string resolves (inline literal, or via the `.rodata` string
   table for `&DAT_…`/hex references) and contains an unbounded `%s` (no
   field width), writing into a declared stack buffer. Unresolvable

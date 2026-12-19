@@ -126,7 +126,9 @@ def parse_decompile(text):
 DECL_RE = re.compile(
     r"\b(?:char|undefined1|byte|uchar|unsigned char)\s+(\w+)\s*\[\s*(\d+)\s*\]\s*;")
 COPY_SINK_RE = re.compile(r"\b(strcpy|strcat|sprintf|vsprintf)\s*\(\s*([^,)]+)")
-SCANF_RE = re.compile(r"\b(?:__isoc99_)?scanf\s*\(|\bfscanf\s*\(|\bsscanf\s*\(")
+# glibc redirects scanf-family calls to __isoc99_* / __isoc23_* symbols
+# depending on the C standard mode the target was built with.
+SCANF_RE = re.compile(r"\b(?:__isoc\d+_)?(?:f|s)?scanf\s*\(")
 MEMCPY_RE = re.compile(r"\bmemcpy\s*\(\s*(\w+)\s*,")
 AUTH_NAME_RE = re.compile(r"auth|passwd|password|login|verify|credential|token|secret", re.I)
 COMPARE_RE = re.compile(r"\bstrcmp\s*\(|\bmemcmp\s*\(")

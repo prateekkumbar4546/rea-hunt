@@ -63,3 +63,9 @@ jobs:
         env:
           GHIDRA_INSTALL_DIR: /home/runner/ghidra_12.1.4_PUBLIC
         run: ./test.sh --native
+      - name: Show native run reports on failure
+        if: failure()
+        run: |
+          cc --version | head -1
+          for f in runs/test-native-*/report.md; do echo "== $f"; cat "$f"; done
+          grep -E "strcpy|strcat|sprintf|scanf|memcpy|strcmp|char .*\[|undefined1 .*\[" runs/test-native-vuln-*/native-decompile.txt || true

@@ -2,17 +2,17 @@
 # Validation for rea-hunt's planted labs. There is no unit-test suite;
 # these labs are the tests. Expected counts (validated 2026-10-18 and
 # re-validated 2026-12-19):
-#   targets/vulnlab          accepted=11 rejected=0
+#   targets/vulnlab          accepted=12 rejected=0
 #   targets/cleanapp         accepted=0  rejected=0
 #   targets/native-lab/vuln  accepted=9  rejected=0   (--native only)
 #   targets/native-clean     accepted=0  rejected=0   (--native only)
 #
 # Usage:
 #   ./test.sh            JS/Electron stage only (needs: npm install)
-#   ./test.sh --native   JS stage + native stage (needs Ghidra 12.1.4 +
-#                        Temurin JDK 21 under ~/workspace/tools/, and the
-#                        native labs built — see README "Building the
-#                        native labs"; compiled binaries are not committed)
+#   ./test.sh --native   JS stage + native stage (needs Ghidra 12.1.4 and
+#                        JDK 21 — set GHIDRA_INSTALL_DIR / JAVA_HOME — and
+#                        the native labs built; see README "Native stage".
+#                        Compiled binaries are not committed)
 set -euo pipefail
 cd "$(dirname "$0")"
 
@@ -30,7 +30,7 @@ check() {
   echo "PASS: $desc"
 }
 
-check "JS vulnlab"  "accepted=11 rejected=0" \
+check "JS vulnlab"  "accepted=12 rejected=0" \
   python3 hunt.py --target targets/vulnlab --label test-vulnlab
 check "JS cleanapp" "accepted=0 rejected=0" \
   python3 hunt.py --target targets/cleanapp --label test-cleanapp

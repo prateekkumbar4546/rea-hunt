@@ -2,8 +2,9 @@
 """
 hunt_native.py — native-binary detection stage for rea-hunt.
 
-1. Intake: the target binary must live under ~/workspace (lawful, owned
-   targets only). Record sha256 — nothing leaves this machine.
+1. Intake: the target binary must live under this repo, ~/workspace, or a
+   REA_HUNT_ALLOWED_ROOT root (lawful, owned targets only). Record
+   sha256 — nothing leaves this machine.
 2. Analyze: Ghidra headless import + auto-analysis, then
    DecompileTargetAll.java decompiles every defined function and dumps the
    .rodata string table. Raw output saved to native-decompile.txt.
@@ -21,8 +22,15 @@ from datetime import datetime, timezone
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 WORKSPACE = os.path.expanduser("~/workspace")
-GHIDRA_DIR = os.path.join(WORKSPACE, "tools", "ghidra_12.1.4_PUBLIC")
-JDK_DIR = os.path.join(WORKSPACE, "tools", "jdk-21.0.12.1+1")
+# External tools are caller-supplied; nothing is downloaded. Point these at
+# your installs (defaults match a ~/workspace/tools layout):
+#   GHIDRA_INSTALL_DIR=/path/to/ghidra_12.1.4_PUBLIC
+#   JAVA_HOME=/path/to/jdk-21
+GHIDRA_DIR = os.environ.get(
+    "GHIDRA_INSTALL_DIR",
+    os.path.join(WORKSPACE, "tools", "ghidra_12.1.4_PUBLIC"))
+JDK_DIR = os.environ.get(
+    "JAVA_HOME", os.path.join(WORKSPACE, "tools", "jdk-21.0.12.1+1"))
 SCRIPT_DIR = os.path.join(HERE, "scripts", "ghidra")
 
 # ---------------------------------------------------------------- intake
@@ -112,7 +120,11 @@ def parse_decompile(text):
 
 # ---------------------------------------------------------------- rules
 
-DECL_RE = re.compile(r"\bchar\s+(\w+)\s*\[\s*(\d+)\s*\]\s*;")
+# Ghidra types a stack buffer `char name [N];` when char-typed uses pin the
+# type, but `undefined1 name [N];` when the buffer is only passed to e.g.
+# scanf/memcpy. Accept both (sizes may include stack-canary padding).
+DECL_RE = re.compile(
+    r"\b(?:char|undefined1|byte|uchar|unsigned char)\s+(\w+)\s*\[\s*(\d+)\s*\]\s*;")
 COPY_SINK_RE = re.compile(r"\b(strcpy|strcat|sprintf|vsprintf)\s*\(\s*([^,)]+)")
 SCANF_RE = re.compile(r"\b(?:__isoc99_)?scanf\s*\(|\bfscanf\s*\(|\bsscanf\s*\(")
 MEMCPY_RE = re.compile(r"\bmemcpy\s*\(\s*(\w+)\s*,")
@@ -135,6 +147,13 @@ def func_decls(lines):
         for m in DECL_RE.finditer(line):
             out[m.group(1)] = int(m.group(2))
     return out
+
+def decl_line_for(lines, name):
+    """The declaration line for buffer `name` in one function body."""
+    rx = re.compile(
+        r"\b(?:char|undefined1|byte|uchar|unsigned char)\s+%s\s*\["
+        % re.escape(name))
+    return next((l.strip() for l in lines if rx.search(l)), "")
 
 def split_args(argstr):
     """Naive top-level comma split (good enough for decompiler output)."""
@@ -180,9 +199,7 @@ def r12_stack_overflow(funcs, strings):
             for m in COPY_SINK_RE.finditer(line):
                 dst = m.group(2).strip()
                 if dst in decls:
-                    decl_line = next(
-                        (l.strip() for l in f["lines"]
-                         if re.search(r"\bchar\s+%s\s*\[" % re.escape(dst), l)), "")
+                    decl_line = decl_line_for(f["lines"], dst)
                     yield {"func": fname, "addr": f["addr"], "sink": m.group(1),
                            "dst": dst, "buf_size": decls[dst],
                            "lines": [line.strip(), decl_line]}
@@ -206,9 +223,7 @@ def r13_scanf(funcs, strings):
             for buf in args[1:]:
                 buf = buf.strip().lstrip("&")
                 if buf in decls:
-                    decl_line = next(
-                        (l.strip() for l in f["lines"]
-                         if re.search(r"\bchar\s+%s\s*\[" % re.escape(buf), l)), "")
+                    decl_line = decl_line_for(f["lines"], buf)
                     yield {"func": fname, "addr": f["addr"], "format": fmt,
                            "dst": buf, "buf_size": decls[buf],
                            "lines": [line.strip(), decl_line,
@@ -234,9 +249,7 @@ def r14_memcpy(funcs, strings):
             size = decls.get(dst)
             if size is None:
                 continue
-            decl_line = next(
-                (l.strip() for l in f["lines"]
-                 if re.search(r"\bchar\s+%s\s*\[" % re.escape(dst), l)), "")
+            decl_line = decl_line_for(f["lines"], dst)
             yield {"func": fname, "addr": f["addr"], "dst": dst,
                    "buf_size": size, "length_arg": n,
                    "lines": [line.strip(), decl_line]}
@@ -266,8 +279,14 @@ def main():
     args = ap.parse_args()
 
     target = os.path.abspath(args.target)
-    if not (target.startswith(WORKSPACE + os.sep) or target == WORKSPACE):
-        print("REFUSED: target must live under ~/workspace", file=sys.stderr)
+    # Same safety boundary as hunt.py: this repo, ~/workspace, or roots in
+    # REA_HUNT_ALLOWED_ROOT (os.pathsep-separated).
+    roots = [HERE, os.path.abspath(WORKSPACE)]
+    roots += [os.path.abspath(os.path.expanduser(r))
+              for r in os.environ.get("REA_HUNT_ALLOWED_ROOT", "").split(os.pathsep) if r]
+    if not any(target == r or target.startswith(r + os.sep) for r in roots):
+        print("REFUSED: target must live under this repo, ~/workspace, or a "
+              "root listed in REA_HUNT_ALLOWED_ROOT", file=sys.stderr)
         sys.exit(2)
     if not os.path.isfile(target):
         print("REFUSED: target is not a file", file=sys.stderr)
@@ -315,7 +334,7 @@ def main():
             f.write(json.dumps(x) + "\n")
     manifest = {
         "label": args.label,
-        "target": os.path.relpath(target, WORKSPACE),
+        "target": os.path.relpath(target, HERE),
         "target_sha256": bin_hash,
         "target_bytes": os.path.getsize(target),
         "ghidra_version": ghidra_version(),

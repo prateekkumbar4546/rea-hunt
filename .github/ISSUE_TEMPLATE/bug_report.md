@@ -12,7 +12,7 @@ assignees: []
      reproduce on the planted labs under targets/ if you can. -->
 
 ## Expected
-<!-- e.g. vulnlab 11 accepted / 0 rejected, cleanapp 0 / 0. -->
+<!-- e.g. vulnlab 12 accepted / 0 rejected, cleanapp 0 / 0. -->
 
 ## Environment
 <!-- OS, Python version, Node version, REA version, and for native

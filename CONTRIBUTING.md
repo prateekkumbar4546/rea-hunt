@@ -10,11 +10,11 @@ The planted labs under `targets/` were authored for validation.
 
 ```bash
 npm install          # installs rea-agents (REA) locally
-./test.sh            # JS/Electron validation: vulnlab 11/0, cleanapp 0/0
+./test.sh            # JS/Electron validation: vulnlab 12/0, cleanapp 0/0
 ```
 
-Native validation additionally needs Ghidra 12.1.4 and Temurin JDK 21
-(see README), then:
+Native validation additionally needs Ghidra 12.1.4 and JDK 21
+(set `GHIDRA_INSTALL_DIR` / `JAVA_HOME`; see README), then:
 
 ```bash
 ./test.sh --native   # also: native vuln 9/0, native clean 0/0
@@ -33,8 +33,9 @@ Native validation additionally needs Ghidra 12.1.4 and Temurin JDK 21
 - **New rule = planted lab + expected count.** Add the vulnerable case to
   a planted lab (or a new lab), add the safe counterpart to a clean
   control, and state the exact accepted/rejected counts you expect.
-- **Safety boundary stays.** Targets must live under `~/workspace` or the
-  run refuses; everything stays local; analyzed files are hashed, never
+- **Safety boundary stays.** Targets must live under this repo,
+  `~/workspace`, or a root listed in `REA_HUNT_ALLOWED_ROOT`, or the run
+  refuses; everything stays local; analyzed files are hashed, never
   uploaded; the pipeline produces evidence logs for human review and
   makes no submissions.
 - Never commit secrets, `node_modules/`, `runs/`, or compiled binaries.

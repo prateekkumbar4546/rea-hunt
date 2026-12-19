@@ -36,4 +36,9 @@ function createWindow() {
   });
 }
 
-module.exports = { merge, applyUserSettings, fetchRemote, createWindow };
+// VULN-12: dynamic function construction from a caller-supplied template
+function compileTemplate(tpl) {
+  return new Function('return ' + tpl);
+}
+
+module.exports = { merge, applyUserSettings, fetchRemote, createWindow, compileTemplate };

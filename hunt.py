@@ -463,10 +463,17 @@ def main():
     if not os.path.isdir(target):
         print(f"ERROR: target not found: {target}", file=sys.stderr)
         sys.exit(2)
-    # safety: never analyze outside the workspace or on system paths
-    ws = os.path.abspath(os.path.expanduser("~/workspace"))
-    if not (target == ws or target.startswith(ws + os.sep)):
-        print("ERROR: target must live under ~/workspace (safety boundary)",
+    # Safety boundary: only analyze code in an explicitly allowed root --
+    # this repo, ~/workspace, or roots listed in REA_HUNT_ALLOWED_ROOT
+    # (os.pathsep-separated). This keeps the pipeline pointed at code you
+    # placed there deliberately (your own / in-scope targets), never at
+    # arbitrary system paths.
+    roots = [HERE, os.path.abspath(os.path.expanduser("~/workspace"))]
+    roots += [os.path.abspath(os.path.expanduser(r))
+              for r in os.environ.get("REA_HUNT_ALLOWED_ROOT", "").split(os.pathsep) if r]
+    if not any(target == r or target.startswith(r + os.sep) for r in roots):
+        print("ERROR: target must live under this repo, ~/workspace, or a root "
+              "listed in REA_HUNT_ALLOWED_ROOT (safety boundary); got: " + target,
               file=sys.stderr)
         sys.exit(2)
     if not os.path.isfile(REA_BIN):

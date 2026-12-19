@@ -16,7 +16,7 @@ assignees: []
 
 ## How to check it works
 <!-- The exact command, e.g. `./test.sh` or `./test.sh --native`, and the
-     expected accepted/rejected counts (vulnlab 11/0, cleanapp 0/0,
+     expected accepted/rejected counts (vulnlab 12/0, cleanapp 0/0,
      native vuln 9/0, native clean 0/0, unless your change updates them
      and says why). -->
 

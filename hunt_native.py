@@ -278,6 +278,9 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--target", required=True, help="path to native binary")
     ap.add_argument("--label", required=True)
+    ap.add_argument("--sarif", action="store_true",
+                    help="also write findings.sarif (SARIF 2.1.0) "
+                         "into the run directory")
     args = ap.parse_args()
 
     target = os.path.abspath(args.target)
@@ -370,6 +373,13 @@ def main():
         for x in rejected:
             f.write("- `%s` %s: %s\n"
                     % (x.get("rule"), x.get("title", ""), x.get("reason", "")))
+
+    if args.sarif:
+        import sarif
+        sarif.write_sarif(accepted,
+                          os.path.join(run_dir, "findings.sarif"),
+                          artifact_uri=os.path.basename(target))
+        print("sarif: " + os.path.join(run_dir, "findings.sarif"))
 
     print("accepted=%d rejected=%d -> %s" % (len(accepted), len(rejected), run_dir))
 

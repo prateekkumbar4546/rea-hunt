@@ -1,7 +1,7 @@
 {
   "name": "rea-hunt",
-  "version": "0.1.0",
-  "description": "Evidence-gated vulnerability hunting with REA + Ghidra \u2014 JS/Electron rules R1-R10 and native rules R11-R15. No finding without cited evidence.",
+  "version": "0.2.0",
+  "description": "Evidence-gated vulnerability hunting with REA + Ghidra - JS/Electron rules R1-R10 and native rules R11-R15, SARIF 2.1.0 export. No finding without cited evidence.",
   "scripts": {
     "test": "./test.sh"
   },

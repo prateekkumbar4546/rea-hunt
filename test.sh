@@ -30,6 +30,10 @@ check() {
   echo "PASS: $desc"
 }
 
+echo "== SARIF export (fixture + structure checks)"
+python3 tests/test_sarif.py
+echo "PASS: SARIF export"
+
 check "JS vulnlab"  "accepted=12 rejected=0" \
   python3 hunt.py --target targets/vulnlab --label test-vulnlab
 check "JS cleanapp" "accepted=0 rejected=0" \

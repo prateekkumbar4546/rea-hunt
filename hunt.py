@@ -457,6 +457,9 @@ def main():
     ap = argparse.ArgumentParser(description="rea-hunt pipeline")
     ap.add_argument("--target", required=True, help="Target app directory (JS/Electron)")
     ap.add_argument("--label", required=True, help="Run label")
+    ap.add_argument("--sarif", action="store_true",
+                    help="also write findings.sarif (SARIF 2.1.0) "
+                         "into the run directory")
     args = ap.parse_args()
 
     target = os.path.abspath(args.target)
@@ -583,6 +586,12 @@ def main():
             for x in rejected:
                 f.write(f"- `{x.get('rule')}` {x.get('title','')}: "
                         f"{x.get('reject_reason') or x.get('reason')}\n")
+
+    if args.sarif:
+        import sarif
+        sarif.write_sarif(accepted,
+                          os.path.join(run_dir, "findings.sarif"))
+        print("sarif: " + os.path.join(run_dir, "findings.sarif"))
 
     print(f"done: {run_dir}")
     print(f"accepted={len(accepted)} rejected={len(rejected)}")

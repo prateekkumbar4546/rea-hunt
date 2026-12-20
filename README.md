@@ -108,6 +108,8 @@ own or have explicit permission to test.
   every target file, the REA evidence id, and the rules that ran.
 - **Local and offline after install.** No uploads, no telemetry, no
   submissions.
+- **SARIF 2.1.0 export.** Accepted findings export to SARIF for
+  code-scanning UIs (see below); rejected candidates never appear.
 
 ### Severity rationale
 
@@ -120,6 +122,36 @@ traversal sinks, non-constant-time credential compare). Severity describes
 the sink, not proven exploitability, rea-hunt does not do taint tracking
 (see Limitations), so a human still decides whether untrusted data can
 actually reach the sink.
+
+## SARIF export
+
+Accepted findings can be exported as
+[SARIF 2.1.0](https://sarifweb.azurewebsites.net/) for code-scanning
+UIs such as GitHub code scanning. Either ask the pipeline to write
+`findings.sarif` into the run directory:
+
+```bash
+python3 hunt.py --target targets/vulnlab --label demo --sarif
+python3 hunt_native.py --target targets/native-lab/vuln --label native-demo --sarif
+```
+
+or convert an existing run's evidence log afterwards:
+
+```bash
+python3 sarif.py runs/<label>-<timestamp>/evidence-log.jsonl
+# writes runs/<label>-<timestamp>/findings.sarif
+python3 sarif.py runs/<label>-<timestamp>/evidence-log.jsonl -o out.sarif
+```
+
+Each result carries its rule id (R1-R15, with rule metadata in the tool
+driver), a level mapped from severity (`high` to `error`, `medium` to
+`warning`), the cited location (module path plus line/column and source
+excerpt for JS findings; function name and cited decompiled lines for
+native findings), a stable partial fingerprint for de-duplication
+across runs, and the evidence ids in `properties`. A clean zero exports
+as a valid SARIF log with an empty results list. Structure is covered
+by `tests/test_sarif.py` (fixture in `tests/fixtures/findings.jsonl`),
+which runs as part of `./test.sh`.
 
 ## Native stage (Ghidra)
 
@@ -161,6 +193,8 @@ constructs (`strncpy` with bound, `snprintf`, `fgets`, `sizeof`-bound
 
 - `hunt.py`, JS/Electron pipeline (intake → analyze → detect → log)
 - `hunt_native.py`, native pipeline (Ghidra decompile → R11-R15)
+- `sarif.py`, SARIF 2.1.0 export of accepted findings
+- `tests/test_sarif.py`, SARIF structure checks over a fixture
 - `scripts/ghidra/`, Ghidra headless decompile scripts
 - `targets/`, planted vulnerable labs + clean controls (authored for
   validation; owned, lawful targets)
@@ -195,7 +229,6 @@ constructs (`strncpy` with bound, `snprintf`, `fgets`, `sizeof`-bound
 - More JS rules with planted-lab + clean pairs (e.g. unsafe `innerHTML`,
   JWT `none`-alg acceptance, insecure deserialization).
 - Multi-line call-argument handling to cut line-oriented blind spots.
-- SARIF export of `evidence-log.jsonl` for code-scanning UIs.
 - Native stage in more CI configurations; additional Ghidra versions.
 - Optional taint hints (source → sink) as *extra* evidence, never as a
   replacement for the citation gate.

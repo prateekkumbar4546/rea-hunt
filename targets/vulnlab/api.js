@@ -41,4 +41,9 @@ function compileTemplate(tpl) {
   return new Function('return ' + tpl);
 }
 
-module.exports = { merge, applyUserSettings, fetchRemote, createWindow, compileTemplate };
+// VULN-13: unsafe HTML injection, request data assigned to innerHTML
+function renderComment(req, el) {
+  el.innerHTML = req.query.comment;
+}
+
+module.exports = { merge, applyUserSettings, fetchRemote, createWindow, compileTemplate, renderComment };

@@ -22,4 +22,10 @@ function readConfig() {
   // fixed path - no traversal
   return require(CONFIG_PATH);
 }
-module.exports = { hashPassword, getUserById, readConfig };
+function renderStatus(el, userName) {
+  // constant markup and textContent are not injection sinks
+  el.innerHTML = '<b>status</b>';
+  el.textContent = userName;
+}
+
+module.exports = { hashPassword, getUserById, readConfig, renderStatus };

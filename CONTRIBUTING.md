@@ -10,7 +10,7 @@ The planted labs under `targets/` were authored for validation.
 
 ```bash
 npm install          # installs rea-agents (REA) locally
-./test.sh            # JS/Electron validation: vulnlab 12/0, cleanapp 0/0
+./test.sh            # JS/Electron validation: vulnlab 13/0, cleanapp 0/0
 ```
 
 Native validation additionally needs Ghidra 12.1.4 and JDK 21

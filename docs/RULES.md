@@ -1,10 +1,10 @@
-# Rule catalogue: R1-R15
+# Rule catalogue: R1-R16
 
 Every rule is fail-closed. A candidate becomes a finding only when its
 evidence check passes; otherwise it is written to `rejected.jsonl` with a
 reason. Severity describes the sink, not proven exploitability (there is
 no taint tracking, see the README limitations). This catalogue describes
-the code as implemented in `hunt.py` (R1-R10) and `hunt_native.py`
+the code as implemented in `hunt.py` (R1-R10, R16) and `hunt_native.py`
 (R11-R15), including blind spots.
 
 ## JS/Electron rules (`hunt.py`)
@@ -136,6 +136,23 @@ range, and the REA evidence id.
 - **Blind spots:** flags set via variables/spread config, or in a config
   object REA does not model as a covering node, are missed.
 
+### R16: Unsafe HTML injection sink (`innerHTML`) · high
+
+- **Detects:** an `innerHTML`/`outerHTML` assignment (`=` or `+=`), or an
+  `insertAdjacentHTML(position, markup)` call, whose markup value on that
+  line contains a non-literal identifier after string literals are
+  stripped. Values wrapped in `DOMPurify.sanitize(…)` or
+  `sanitizeHtml(…)` are not claimed.
+- **Evidence:** a REA node on that line (preferring
+  expression/call-site/binding); cited range must contain the sink name.
+- **Lab:** `targets/vulnlab/api.js`, `el.innerHTML = req.query.comment;`.
+  Clean control assigns constant markup and dynamic `textContent`, and
+  does not fire.
+- **Blind spots:** template-literal markup is treated as a literal even
+  when interpolated; other sanitizers still fire (human review);
+  multi-line assignments and aliased element references are missed.
+  Numbered R16, after the native rules, to keep existing rule ids stable.
+
 ## Native rules (`hunt_native.py`, over Ghidra decompiled C)
 
 Common evidence requirement: every cited decompiled line must literally
@@ -208,7 +225,7 @@ address, and the cited lines. Safe variants (`strncpy`, `strncat`,
 
 | Target | Expected | Rule distribution |
 |---|---|---|
-| `targets/vulnlab` | accepted=12 rejected=0 | R1, R2, R3, R4×2, R5, R6×2, R7, R8, R9, R10 |
+| `targets/vulnlab` | accepted=13 rejected=0 | R1, R2, R3, R4×2, R5, R6×2, R7, R8, R9, R10, R16 |
 | `targets/cleanapp` | accepted=0 rejected=0 |, |
 | `targets/native-lab/vuln` | accepted=9 rejected=0 | R11×3, R12×3, R13, R14, R15 |
 | `targets/native-clean/clean` | accepted=0 rejected=0 |, |

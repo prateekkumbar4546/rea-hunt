@@ -2,7 +2,7 @@
 # Validation for rea-hunt's planted labs. There is no unit-test suite;
 # these labs are the tests. Expected counts (validated 2026-10-18 and
 # re-validated 2026-12-19):
-#   targets/vulnlab          accepted=12 rejected=0
+#   targets/vulnlab          accepted=13 rejected=0
 #   targets/cleanapp         accepted=0  rejected=0
 #   targets/native-lab/vuln  accepted=9  rejected=0   (--native only)
 #   targets/native-clean     accepted=0  rejected=0   (--native only)
@@ -34,7 +34,7 @@ echo "== SARIF export (fixture + structure checks)"
 python3 tests/test_sarif.py
 echo "PASS: SARIF export"
 
-check "JS vulnlab"  "accepted=12 rejected=0" \
+check "JS vulnlab"  "accepted=13 rejected=0" \
   python3 hunt.py --target targets/vulnlab --label test-vulnlab
 check "JS cleanapp" "accepted=0 rejected=0" \
   python3 hunt.py --target targets/cleanapp --label test-cleanapp

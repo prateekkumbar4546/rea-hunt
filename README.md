@@ -24,7 +24,7 @@ Prerequisites: Python 3.10+, Node.js 22.19+ / 24.11+ (required by
 git clone <this-repo-url> rea-hunt
 cd rea-hunt
 npm install        # installs rea-agents (REA) locally
-./test.sh          # planted-lab validation: vulnlab 12/0, cleanapp 0/0
+./test.sh          # planted-lab validation: vulnlab 13/0, cleanapp 0/0
 ```
 
 Then run the demo against the included deliberately-vulnerable lab:
@@ -42,7 +42,7 @@ Real output from those commands:
 [3/4] detect: running rules against REA semantic graph
 [4/4] log: writing evidence log
 done: .../rea-hunt/runs/demo-20261219T220134Z
-accepted=12 rejected=0
+accepted=13 rejected=0
 ```
 
 and for the clean control app: `accepted=0 rejected=0`. Each run writes
@@ -66,8 +66,8 @@ eval() invoked on data that may be attacker-controlled; arbitrary JS execution.
 - Source excerpt: `return eval(expr);`
 ```
 
-Expected demo result: **12 accepted / 0 rejected** on `targets/vulnlab`
-(R1×1, R2×1, R3×1, R4×2, R5×1, R6×2, R7×1, R8×1, R9×1, R10×1) and
+Expected demo result: **13 accepted / 0 rejected** on `targets/vulnlab`
+(R1×1, R2×1, R3×1, R4×2, R5×1, R6×2, R7×1, R8×1, R9×1, R10×1, R16×1) and
 **0 / 0** on `targets/cleanapp`. If your numbers differ, that is a bug,
 please file it with your OS / Python / Node / REA versions.
 
@@ -94,13 +94,14 @@ own or have explicit permission to test.
   is accepted only if every cited decompiled line literally occurs in the
   saved decompile output. Everything else lands in `rejected.jsonl` with a
   reason.
-- **15 rules, two stages.** R1-R10 cover JS/Electron sinks (eval, command
-  injection, hardcoded secrets, weak crypto, SQL injection, path
+- **16 rules, two stages.** R1-R10 and R16 cover JS/Electron sinks (eval,
+  command injection, hardcoded secrets, weak crypto, SQL injection, path
   traversal, dynamic function construction, prototype pollution, SSRF,
-  insecure Electron `webPreferences`); R11-R15 cover native memory-safety
+  insecure Electron `webPreferences`, unsafe `innerHTML`); R11-R15 cover
+  native memory-safety
   and credential-compare sinks over Ghidra decompiled C. Full catalogue:
   [docs/RULES.md](docs/RULES.md).
-- **Planted labs as tests.** `targets/vulnlab` (12 planted JS issues),
+- **Planted labs as tests.** `targets/vulnlab` (13 planted JS issues),
   `targets/cleanapp` (clean control, must stay 0/0), and native
   equivalents. `./test.sh` asserts the exact accepted/rejected counts,
   there is no separate unit-test suite; the labs are the tests.
@@ -143,7 +144,7 @@ python3 sarif.py runs/<label>-<timestamp>/evidence-log.jsonl
 python3 sarif.py runs/<label>-<timestamp>/evidence-log.jsonl -o out.sarif
 ```
 
-Each result carries its rule id (R1-R15, with rule metadata in the tool
+Each result carries its rule id (R1-R16, with rule metadata in the tool
 driver), a level mapped from severity (`high` to `error`, `medium` to
 `warning`), the cited location (module path plus line/column and source
 excerpt for JS findings; function name and cited decompiled lines for
@@ -183,7 +184,7 @@ constructs (`strncpy` with bound, `snprintf`, `fgets`, `sizeof`-bound
    relations). Native stage runs Ghidra headless import + auto-analysis;
    `scripts/ghidra/DecompileTargetAll.java` decompiles every defined
    function and dumps the `.rodata` string table.
-3. **Detect**: rules R1-R15 scan the graph/source (JS) or decompiled C +
+3. **Detect**: rules R1-R16 scan the graph/source (JS) or decompiled C +
    string table (native). See [docs/RULES.md](docs/RULES.md) for what each
    rule matches, what evidence it must cite, and its known blind spots.
 4. **Log**: accepted findings, rejected candidates, manifest, and report
@@ -198,7 +199,7 @@ constructs (`strncpy` with bound, `snprintf`, `fgets`, `sizeof`-bound
 - `scripts/ghidra/`, Ghidra headless decompile scripts
 - `targets/`, planted vulnerable labs + clean controls (authored for
   validation; owned, lawful targets)
-- `docs/RULES.md`, rule catalogue R1-R15
+- `docs/RULES.md`, rule catalogue R1-R16
 - `test.sh`, lab validation (`./test.sh`, `./test.sh --native`)
 
 ## Limitations (honest list)
@@ -226,8 +227,8 @@ constructs (`strncpy` with bound, `snprintf`, `fgets`, `sizeof`-bound
 
 ## Roadmap
 
-- More JS rules with planted-lab + clean pairs (e.g. unsafe `innerHTML`,
-  JWT `none`-alg acceptance, insecure deserialization).
+- More JS rules with planted-lab + clean pairs (e.g. JWT `none`-alg
+  acceptance, insecure deserialization).
 - Multi-line call-argument handling to cut line-oriented blind spots.
 - Native stage in more CI configurations; additional Ghidra versions.
 - Optional taint hints (source → sink) as *extra* evidence, never as a

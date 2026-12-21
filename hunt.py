@@ -438,6 +438,53 @@ def r_electron_prefs(target, lines_by_file, by_id, by_line, relations, evidence)
                 out.append((cited, ok, info))
     return out
 
+@rule("R16", "high", "Unsafe HTML injection sink (innerHTML)",
+      "innerHTML/outerHTML assignment or insertAdjacentHTML with a "
+      "non-literal value; unescaped markup from untrusted data is XSS, "
+      "and in an Electron renderer it can reach Node.")
+def r_innerhtml(target, lines_by_file, by_id, by_line, relations, evidence):
+    out = []
+    assign_rx = re.compile(r"""\.(?:innerHTML|outerHTML)\s*\+?=(?!=)\s*(.+)$""")
+    call_rx = re.compile(r"""\binsertAdjacentHTML\s*\(""")
+    str_rx = re.compile(r"""('(?:[^'\\]|\\.)*'|"(?:[^"\\]|\\.)*"|`(?:[^`\\]|\\.)*`)""")
+    ident_rx = re.compile(r"""\b([A-Za-z_$][A-Za-z0-9_$]*)\b""")
+    SAFE = {"true", "false", "null", "undefined"}
+    for mp, lines in lines_by_file.items():
+        for i, line in enumerate(lines, start=1):
+            m = assign_rx.search(line)
+            if m:
+                rhs, construct = m.group(1), "innerHTML"
+                if "outerHTML" in line[:m.end()]:
+                    construct = "outerHTML"
+            else:
+                m = call_rx.search(line)
+                if not m:
+                    continue
+                # second argument is the markup; take text after first comma
+                rest = line[m.end():]
+                rhs = rest.split(",", 1)[1] if "," in rest else ""
+                construct = "insertAdjacentHTML"
+            if "DOMPurify.sanitize" in rhs or "sanitizeHtml" in rhs:
+                continue  # recognized sanitizer wrapper: not claimed
+            dynamic = [t for t in ident_rx.findall(str_rx.sub("", rhs))
+                       if t not in SAFE]
+            if not dynamic:
+                continue  # constant markup only: not an injection sink
+            nodes = nodes_at(by_line, mp, i)
+            cited = None
+            for n in nodes:
+                if n.get("kind") in ("expression", "call-site", "binding"):
+                    cited = n
+                    break
+            if cited is None and nodes:
+                cited = nodes[0]
+            if cited is not None:
+                ok, info = cited_range_ok(target, mp,
+                    (cited.get("identity") or {}).get("source_range"),
+                    construct)
+                out.append((cited, ok, info))
+    return out
+
 # ---------------------------------------------------------------- main
 
 def read_target_lines(target, manifest):

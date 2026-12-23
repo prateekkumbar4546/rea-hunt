@@ -1,0 +1,12 @@
+cff-version: 1.2.0
+title: "rea-hunt: evidence-gated vulnerability hunting for JS/Electron and native binaries"
+message: "If you use this software, please cite it as below."
+type: software
+authors:
+  - family-names: Kumbar
+    given-names: Prateek Kumar
+abstract: "Evidence-gated vulnerability hunting for JavaScript, Electron, and native binaries: no finding is reported unless it cites the exact evidence behind it."
+version: 0.2.0
+repository-code: "https://github.com/prateekkumbar4546/rea-hunt"
+url: "https://github.com/prateekkumbar4546/rea-hunt"
+license: MIT

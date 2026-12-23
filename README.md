@@ -243,6 +243,20 @@ a planted lab case, a clean-control counterpart, and exact expected
 counts; `./test.sh` must stay green. Good first issues are labeled
 `good first issue`.
 
+## Citation
+
+If you use this software, please cite it:
+
+```bibtex
+@software{reahunt2026,
+  author = {Kumbar, Prateek Kumar},
+  title = {rea-hunt: evidence-gated vulnerability hunting for JS/Electron and native binaries},
+  version = {0.2.0},
+  year = {2026},
+  url = {https://github.com/prateekkumbar4546/rea-hunt}
+}
+```
+
 ## License
 
 MIT (see `LICENSE`). Builds on REA (`rea-agents`, MIT) and drives Ghidra

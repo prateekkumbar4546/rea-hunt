@@ -21,7 +21,7 @@ Prerequisites: Python 3.10+, Node.js 22.19+ / 24.11+ (required by
 `rea-agents`), npm.
 
 ```bash
-git clone <this-repo-url> rea-hunt
+git clone https://github.com/prateekkumbar4546/rea-hunt.git
 cd rea-hunt
 npm install        # installs rea-agents (REA) locally
 ./test.sh          # planted-lab validation: vulnlab 13/0, cleanapp 0/0
